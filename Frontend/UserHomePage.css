@@ -146,7 +146,7 @@ body {
 .logo-placeholder {
     width: 100%;
     height: 100%;
-    background-image: url('../media/Brgylogo.png');
+    background-image: url('media/Brgylogo.png');
     background-size: contain;
     background-repeat: no-repeat;
     background-position: center;
@@ -361,7 +361,7 @@ body {
        on top of your image so the text remains readable.
        Change 0.90 to lower numbers (e.g., 0.70) to make the image clearer,
        or higher numbers to make the text clearer. */
-    background-image: url('../media/Privact.png'); /* <-- IMPORTANT: Put your image path here */
+    background-image: url('media/Privact.png'); /* <-- IMPORTANT: Put your image path here */
 
     /* 2. Image Sizing and Position */
     background-size: cover;    /* Ensures image covers the whole area without stretching */
