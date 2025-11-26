@@ -1,12 +1,12 @@
 :root {
-    --bg-color: #e4dcf9;
+    --bg-color: #e4dcf9; 
     --card-bg: #ffffff;
-    --primary-red: #d10e22;
-    --green: #0a6335;
+    --primary-red: #d10e22; 
+    --green: #0a6335;       
     --inactive-grey: #BDBDBD;
     --text-color: #4a4a4a;
     --input-border: #9E9E9E;
-    --label-color: #2e3093;
+    --label-color: #2e3093; 
     --yellow-btn: #fffa25;
 }
 
@@ -57,12 +57,12 @@ body {
 
 .stepper-track-container {
     position: absolute;
-    top: 45px;
+    top: 45px; 
     left: 50%;
     transform: translateX(-50%);
-    width: 70%;
+    width: 70%; 
     height: 4px;
-    z-index: 1;
+    z-index: 1; 
 }
 
 .stepper-track-base {
@@ -101,8 +101,8 @@ body {
     width: 40px;
     height: 40px;
     border-radius: 50%;
-    border: 8px solid var(--bg-color);
-    box-sizing: content-box;
+    border: 8px solid var(--bg-color); 
+    box-sizing: content-box; 
     background-color: var(--inactive-grey);
     color: white;
     font-weight: 700;
@@ -112,7 +112,7 @@ body {
     font-size: 16px;
     transition: all 0.3s ease;
     position: relative;
-    z-index: 2;
+    z-index: 2; 
 }
 
 .step-label {
@@ -150,9 +150,9 @@ body {
     position: absolute;
     top: 50%;
     left: 50%;
-    transform: translate(-50%, -50%);
-    width: 20px;
-    height: 20px;
+    transform: translate(-50%, -50%); 
+    width: 20px;  
+    height: 20px; 
     background-color: white;
     border-radius: 50%;
     display: block;
@@ -212,7 +212,7 @@ textarea {
     width: 100%;
     padding: 12px 20px;
     border: 1px solid var(--input-border);
-    border-radius: 15px;
+    border-radius: 15px; 
     font-size: 14px;
     outline: none;
     box-sizing: border-box;
@@ -253,8 +253,8 @@ input.error, select.error {
 /* --- BUTTONS --- */
 .navigation-buttons {
     display: flex;
-    justify-content: space-between;
-    align-items: center;
+    justify-content: space-between; 
+    align-items: center; 
     margin-top: 30px;
     gap: 15px;
 }
@@ -283,7 +283,7 @@ input.error, select.error {
 }
 
 .btn-primary {
-    background-color: var(--label-color);
+    background-color: var(--label-color); 
     color: white;
 }
 
@@ -308,7 +308,7 @@ input.error, select.error {
     }
 }
 
-.hidden { display: none; }
+.hidden { display: none; } 
 
 /* --- SUCCESS CARD STYLES --- */
 .success-card {
@@ -326,11 +326,11 @@ input.error, select.error {
 }
 
 .success-title {
-    color: #2e3093;
+    color: #2e3093; 
     font-size: 34px;
     font-weight: 700;
     margin-bottom: 5px;
-}
+} 
 
 .success-logo {
     width: 180px;
@@ -349,7 +349,7 @@ input.error, select.error {
 
 .ref-box {
     display: inline-block;
-    border: 2px solid #333;
+    border: 2px solid #333; 
     border-radius: 15px;
     padding: 10px 40px;
     margin-bottom: 10px;
@@ -357,7 +357,7 @@ input.error, select.error {
 }
 
 #generated-ref-number {
-    color: #198754;
+    color: #198754; 
     font-weight: 700;
     font-size: 20px;
     letter-spacing: 1px;
@@ -375,12 +375,12 @@ input.error, select.error {
 }
 
 .btn-grey {
-    background-color: #a0a0a0;
+    background-color: #a0a0a0; 
     color: white;
 }
 
 .btn-dark-blue {
-    background-color: #2e3093;
+    background-color: #2e3093; 
     color: white;
 }
 
@@ -395,9 +395,9 @@ input.error, select.error {
 /* --- TERMS CHECKBOX STYLES --- */
 .checkbox-wrapper {
     display: flex;
-    align-items: flex-start;
+    align-items: flex-start; 
     gap: 12px;
-    background-color: #f9f9f9;
+    background-color: #f9f9f9; 
     border: 1px solid #eee;
     padding: 15px;
     border-radius: 12px;
@@ -414,11 +414,11 @@ input.error, select.error {
     width: 20px;
     height: 20px;
     margin: 0;
-    margin-top: 2px;
-    accent-color: var(--label-color);
+    margin-top: 2px; 
+    accent-color: var(--label-color); 
     cursor: pointer;
-    border-radius: 4px;
-    flex-shrink: 0;
+    border-radius: 4px; 
+    flex-shrink: 0; 
 }
 
 .checkbox-label {
@@ -492,12 +492,58 @@ input.error, select.error {
     width: 100%;
     height: 100%;
     background-color: rgba(0, 0, 0, 0.5); /* Dims the background */
-
+    
     /* Centering Magic */
     display: flex; /* Note: JS toggles this, but good to have properties ready */
     justify-content: center; /* Center Horizontally */
     align-items: center;     /* Center Vertically */
-
+    
     z-index: 10000; /* Ensures it sits on top of everything */
     backdrop-filter: blur(4px); /* Optional: Blurs the background slightly */
+}
+
+/* --- TERMS MODAL CONTENT (The Fix) --- */
+.terms-content {
+    /* 1. Give it a background so it's not transparent */
+    background-color: #ffffff; 
+    
+    /* 2. Define Size and Position */
+    width: 90%;
+    max-width: 600px;       /* Keeps it from getting too wide on desktop */
+    max-height: 80vh;       /* Limits height to 80% of screen */
+    border-radius: 20px;    /* Rounded corners */
+    box-shadow: 0 10px 30px rgba(0,0,0,0.3); /* Drop shadow for pop-out effect */
+    
+    /* 3. Internal Layout */
+    display: flex;
+    flex-direction: column;
+    padding: 30px;
+    position: relative;     /* Needed for the close button */
+}
+
+/* Ensure the scroll area stays inside the white box */
+.terms-scroll-area {
+    overflow-y: auto; 
+    text-align: left;
+    padding-right: 10px; 
+    margin-bottom: 20px;
+    border-top: 1px solid #eee;
+    border-bottom: 1px solid #eee;
+    padding-top: 10px;
+    flex-grow: 1; /* Fills available space */
+}
+
+/* Close Button Positioning */
+.close-btn {
+    position: absolute;
+    top: 15px;
+    right: 20px;
+    font-size: 28px;
+    font-weight: bold;
+    color: #aaa;
+    cursor: pointer;
+}
+
+.close-btn:hover {
+    color: #000;
 }

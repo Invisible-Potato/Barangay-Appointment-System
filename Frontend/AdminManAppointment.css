@@ -1,77 +1,122 @@
+:root {
+    /* --- Color Palette --- */
+    --light-purple: #e4dcf9;
+    --blue: #2e3093;          /* Primary Brand Color */
+    --red: #d10e22;           /* Danger/Error */
+    --yellow: #fffa25;        /* Highlight/Buttons */
+    --green: #0a6335;         /* Success */
+    --dark-gray: #545454;     /* Text */
+    --gray: #a0a0a0;          /* Borders */
+    --white: #ffffff;
+
+    /* --- Fonts --- */
+    --font-title: 'Poppins', sans-serif;
+    --font-context: 'Poppins', sans-serif;
+
+    /* --- Spacing --- */
+    --letter-spacing-title: -0.5px;
+    --letter-spacing-context: -0.25px;
+}
+
 * {
     margin: 0;
     padding: 0;
     box-sizing: border-box;
-    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
 }
 
 body {
-    background-color: #f5f7fa;
-    color: #333;
+    font-family: var(--font-context);
+    background-color: var(--light-purple);
+    color: var(--dark-gray);
     line-height: 1.6;
+    letter-spacing: var(--letter-spacing-context);
 }
 
-/* Top Navigation Bar */
+/* --- TOP NAVIGATION BAR --- */
 .top-bar {
-    background-color: #2c3e50;
-    border-bottom: 1px solid #e1e4e8;
-    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
+    /* Spotify-style Gradient Fade */
+    background: linear-gradient(
+        to bottom,
+        rgb(184, 173, 212) 0%,    /* Solid Purple at top */
+        rgba(228, 220, 249, 0) 100%   /* Transparent at bottom */
+    );
+    padding: 20px 0;
     position: sticky;
     top: 0;
     z-index: 100;
+    height: 100px; /* Gives space for the fade */
+    pointer-events: none; /* Lets clicks pass through the empty faded parts */
 }
 
 .nav-container {
     max-width: 1200px;
     margin: 0 auto;
-    display: flex;
-    justify-content: center;
-    align-items: center;
     padding: 0 20px;
-    height: 70px;
-    position: relative;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    pointer-events: auto; /* Re-enable clicking for the buttons */
 }
 
-.logo {
-    color: white;
+.logo span {
+    font-family: var(--font-title);
+    font-weight: 700;
     font-size: 1.5rem;
-    font-weight: bold;
-    white-space: nowrap;
-    position: absolute;
-    left: 20px;
+    color: var(--blue);
+    letter-spacing: var(--letter-spacing-title);
 }
 
-.main-nav {
+/* --- TOGGLE SWITCH CSS --- */
+.toggle-container {
     display: flex;
-    align-items: center;
-    gap: 0;
-    margin: 0 auto;
+    position: relative;
+    background-color: rgba(255, 255, 255, 0.5); /* Semi-transparent white */
+    border-radius: 50px;
+    padding: 5px;
+    width: 300px;
+    height: 50px;
+    box-shadow: 0 2px 10px rgba(0,0,0,0.05);
 }
 
-.nav-link {
-    color: #ecf0f1;
-    text-decoration: none;
-    padding: 0 25px;
-    font-weight: 600;
-    transition: all 0.3s ease;
-    border-bottom: 3px solid transparent;
-    white-space: nowrap;
-    height: 70px;
+.toggle-container input[type="radio"] {
+    display: none; /* Hide actual radio buttons */
+}
+
+.toggle-label {
+    flex: 1;
+    z-index: 2;
     display: flex;
-    align-items: center;
     justify-content: center;
+    align-items: center;
+    cursor: pointer;
+    font-weight: 600;
+    font-size: 0.9rem;
+    color: var(--dark-gray);
+    transition: color 0.3s ease;
+    user-select: none;
 }
 
-.nav-link:hover {
-    background-color: rgba(255, 255, 255, 0.1);
-    color: white;
+/* The Sliding Pill */
+.toggle-slider {
+    position: absolute;
+    top: 5px;
+    left: 5px;
+    width: calc(50% - 5px);
+    height: calc(100% - 10px);
+    background-color: var(--blue); /* Active Color */
+    border-radius: 40px;
+    z-index: 1;
+    transition: transform 0.3s cubic-bezier(0.45, 0.05, 0.55, 0.95);
+    box-shadow: 0 2px 5px rgba(0,0,0,0.2);
 }
 
-.nav-link.active {
-    background-color: #3498db;
-    color: white;
-    border-bottom: 3px solid #1abc9c;
-}
+/* Logic: Move slider */
+#nav-home:checked ~ .toggle-slider { transform: translateX(0%); }
+#nav-manage:checked ~ .toggle-slider { transform: translateX(100%); }
+
+/* Logic: Change text color */
+#nav-home:checked + label,
+#nav-manage:checked + label { color: white; }
 
 .container {
     max-width: 1200px;
@@ -86,7 +131,7 @@ header {
 }
 
 h1 {
-    color: #2c3e50;
+    color: var(--blue);
     font-size: 2.2rem;
     margin-bottom: 10px;
 }
@@ -98,7 +143,7 @@ h1 {
 
 .card {
     background-color: white;
-    border-radius: 10px;
+    border-radius: 20px;
     box-shadow: 0 4px 15px rgba(0, 0, 0, 0.1);
     padding: 30px;
     margin-bottom: 30px;
@@ -126,7 +171,7 @@ h3 {
 
 .stat-card {
     background: white;
-    border-radius: 10px;
+    border-radius: 20px;
     padding: 25px;
     box-shadow: 0 4px 6px rgba(0, 0, 0, 0.05);
     transition: transform 0.3s ease;
@@ -174,7 +219,7 @@ h3 {
     width: 100%;
     padding: 12px 20px 12px 40px;
     border: 1px solid #d1d9e6;
-    border-radius: 8px;
+    border-radius: 12px;
     font-size: 1rem;
 }
 
@@ -189,7 +234,7 @@ h3 {
 .filter-select {
     padding: 12px 20px;
     border: 1px solid #d1d9e6;
-    border-radius: 8px;
+    border-radius: 12px;
     background-color: white;
     font-size: 1rem;
     min-width: 200px;
@@ -203,7 +248,7 @@ h3 {
 .appointment-item {
     background-color: white;
     border: 1px solid #e9ecef;
-    border-radius: 8px;
+    border-radius: 16px;
     padding: 25px;
     margin-bottom: 20px;
     transition: transform 0.2s ease, box-shadow 0.2s ease;
@@ -232,9 +277,9 @@ h3 {
 }
 
 .appointment-ref {
-    color: #7f8c8d;
+    color: #238658;
     font-size: 1rem;
-    font-weight: 500;
+    font-weight: 600;
 }
 
 .appointment-status {
@@ -330,7 +375,7 @@ h3 {
 .action-btn {
     padding: 10px 18px;
     border: none;
-    border-radius: 6px;
+    border-radius: 10px;
     cursor: pointer;
     font-size: 0.9rem;
     transition: background-color 0.3s;
@@ -338,21 +383,21 @@ h3 {
 }
 
 .approve-btn {
-    background-color: #27ae60;
+    background-color: var(--blue);
     color: white;
 }
 
 .approve-btn:hover {
-    background-color: #219a52;
+    background-color: rgb(65, 65, 186);
 }
 
 .reject-btn {
-    background-color: #e74c3c;
+    background-color: var(--red);
     color: white;
 }
 
 .reject-btn:hover {
-    background-color: #c0392b;
+    background-color: rgb(228, 53, 53);
 }
 
 .reschedule-btn {
@@ -365,12 +410,12 @@ h3 {
 }
 
 .complete-btn {
-    background-color: #9b59b6;
+    background-color: #198754;
     color: white;
 }
 
 .complete-btn:hover {
-    background-color: #8e44ad;
+    background-color: #309465;
 }
 
 .delete-btn {
@@ -391,10 +436,10 @@ h3 {
 
 .quick-btn {
     padding: 12px 20px;
-    background-color: #2c3e50;
+    background-color: var(--blue);
     color: white;
     border: none;
-    border-radius: 6px;
+    border-radius: 10px;
     cursor: pointer;
     transition: background-color 0.3s;
     flex: 1;
@@ -423,7 +468,7 @@ h3 {
 
 .modal-content {
     background-color: white;
-    border-radius: 10px;
+    border-radius: 20px;
     padding: 30px;
     width: 90%;
     max-width: 600px;
@@ -465,7 +510,7 @@ h3 {
 .btn {
     padding: 10px 20px;
     border: none;
-    border-radius: 4px;
+    border-radius: 8px;
     cursor: pointer;
     font-weight: 500;
 }
@@ -500,7 +545,7 @@ h3 {
     width: 100%;
     padding: 10px;
     border: 1px solid #d1d9e6;
-    border-radius: 4px;
+    border-radius: 8px;
     font-size: 1rem;
 }
 

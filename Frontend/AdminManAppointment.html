@@ -5,18 +5,32 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Manage Appointment - Barangay Appointment System</title>
     <link rel="stylesheet" href="AdminManAppointment.css">
+    <!-- Import Poppins Font -->
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <!-- Font Awesome -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
 </head>
 <body>
 <!-- Top Navigation Bar -->
 <div class="top-bar">
     <div class="nav-container">
         <div class="logo">
-            <span>Barangay Appointment System</span>
+            <span>barangay admin</span>
         </div>
-        <nav class="main-nav">
-            <a href="index.html" class="nav-link">Home</a>
-            <a href="AdminManAppointment.html" class="nav-link active">Manage Appointment</a>
-        </nav>
+        
+        <!-- The Radio Button Toggle Switch -->
+        <div class="toggle-container">
+            <!-- Radio for Home -->
+            <input type="radio" id="nav-home" name="nav-toggle" onclick="window.location.href='index.html'">
+            <label for="nav-home" class="toggle-label">Home</label>
+
+            <!-- Radio for Manage (Checked by default on this page) -->
+            <input type="radio" id="nav-manage" name="nav-toggle" checked onclick="window.location.href='AdminManAppointment.html'">
+            <label for="nav-manage" class="toggle-label">Manage</label>
+
+            <!-- The Sliding Background -->
+            <div class="toggle-slider"></div>
+        </div>
     </div>
 </div>
 

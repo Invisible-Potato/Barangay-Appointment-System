@@ -30,18 +30,18 @@
 
     /* 1. LOWER THE OPACITY */
     /* I changed 0.95 to 0.4 so the background shows through */
-    background-color: rgba(228, 220, 249, 0.4);
+    background-color: rgba(228, 220, 249, 0.4); 
 
     /* 2. ADD THE BLUR EFFECT */
     /* This blurs whatever is behind this element */
-    backdrop-filter: blur(10px);
+    backdrop-filter: blur(10px); 
     -webkit-backdrop-filter: blur(15px); /* Required for Safari/Mac users */
 
     display: flex;
     justify-content: center;
     align-items: center;
-    z-index: 9999;
-    transition: opacity 0.5s ease-out;
+    z-index: 9999; 
+    transition: opacity 0.5s ease-out; 
 }
 
 /* The logo image itself */
@@ -50,7 +50,7 @@
     /* Initial state before animation starts */
     opacity: 0;
     transform: scale(0.5);
-
+    
     /* Apply the animation defined below */
     /* Total duration: 2.5s. Using a bouncy ease for the "pop" effect */
     animation: logoIntroSequence 2.5s cubic-bezier(0.34, 1.56, 0.64, 1) forwards;
@@ -69,14 +69,14 @@
         opacity: 1;
         transform: scale(1); /* Full size */
     }
-
+    
     /* 20% to 85%: The 2-second "Hold" */
     /* Nothing changes here, keeping it visible */
     85% {
         opacity: 1;
         transform: scale(1);
     }
-
+    
     /* 85% to 100%: The quick "Fade Out" */
     100% {
         opacity: 0;
@@ -143,12 +143,16 @@ body {
     align-items: center;
 }
 
-/* Fixed header logo styling */
-.header-logo {
+.logo-placeholder {
     width: 100%;
     height: 100%;
-    object-fit: contain;
+    background-image: url('../media/Brgylogo.png');
+    background-size: contain;
+    background-repeat: no-repeat;
+    background-position: center;
 }
+
+
 
 /* --- Layout Container --- */
 .container {
@@ -157,6 +161,7 @@ body {
     display: flex;
     gap: 30px;
     align-items: stretch;
+    
 }
 
 /* --- Card Styles --- */
@@ -165,7 +170,7 @@ body {
     padding: 40px;
     border-radius: 23px;
     box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
-
+    
     display: flex;
     flex-direction: column;
 }
@@ -177,6 +182,7 @@ body {
     margin-top: 0;
     letter-spacing: var(--letter-spacing-title);
     padding-bottom: 20px;
+    
 }
 
 /* Base <p> styling for font/size/spacing */
@@ -199,6 +205,7 @@ body {
 .secondary-action p {
     color: #ffffff;
 }
+
 
 /* Style for "Start a New Application" (Light Card) */
 .primary-action {
@@ -225,7 +232,7 @@ body {
     display: block;
     width: 100%;
     padding: 15px 0px;
-    margin-top: 35px;
+    margin-top: 35  px;
     border-radius: 20px;
     text-decoration: none;
     font-weight: 700;
@@ -290,6 +297,7 @@ body {
     height: 100%;        /* Match container height */
 }
 
+
 .status-message {
     margin-top: 15px;
     padding: 10px;
@@ -317,6 +325,8 @@ body {
     color: var(--red);
 }
 
+/* Add this to the bottom of UserHomePage.css */
+
 /* When the status box has no text, remove it from the layout entirely */
 .status-message:empty {
     display: none;
@@ -325,10 +335,11 @@ body {
     height: 0;
 }
 
+
 /* --- Modal Styling --- */
 .modal {
     position: fixed;
-    z-index: 10000;
+    z-index: 1000;
     left: 0;
     top: 0;
     width: 100%;
@@ -341,9 +352,25 @@ body {
 }
 
 .modal-content {
-    background-color: #ffffff;
+    /* --- OLD BACKGROUND --- */
+    /* background-color: #ffffff;  <-- REMOVE THIS LINE */
+
+    /* --- NEW BACKGROUND IMAGE SETUP --- */
+    /* 1. The Image Source & Overlay */
+    /* We use a linear-gradient to create a semi-transparent white overlay
+       on top of your image so the text remains readable.
+       Change 0.90 to lower numbers (e.g., 0.70) to make the image clearer,
+       or higher numbers to make the text clearer. */
+    background-image: url('../media/Privact.png'); /* <-- IMPORTANT: Put your image path here */
+
+    /* 2. Image Sizing and Position */
+    background-size: cover;    /* Ensures image covers the whole area without stretching */
+    background-position: center; /* Centers the image within the modal */
+    background-repeat: no-repeat;
+
+    /* --- RETAINED SETTINGS (Keep all of these) --- */
     padding: 40px;
-    border-radius: 23px;
+    border-radius: 23px; /* Your fixed radius remains here */
     width: 90%;
     max-width: 600px;
     position: relative;
@@ -376,7 +403,7 @@ body {
     position: absolute;
     top: 25px;
     right: 30px;
-    color: var(--dark-gray);
+    color: var(--dark-gray); /* Use your theme's red color */
     font-size: 32px;
     font-weight: bold;
     cursor: pointer;
@@ -407,59 +434,4 @@ body {
 
 #accept-dpa-btn:hover {
     background-color: #1d128f; /* Slightly darker yellow on hover */
-}
-
-/* Responsive Design */
-@media (max-width: 768px) {
-    .container {
-        flex-direction: column;
-        gap: 20px;
-        padding: 10px;
-    }
-
-    .request-header {
-        flex-direction: column;
-        gap: 20px;
-        text-align: center;
-    }
-
-    .request-header h1 {
-        padding-left: 0;
-        padding-bottom: 20px;
-    }
-
-    .action-card {
-        padding: 20px;
-    }
-
-    .tracking-form {
-        flex-direction: column;
-        gap: 10px;
-    }
-
-    #reference-number {
-        border-radius: 20px;
-        padding: 15px;
-    }
-
-    .tracking-form .btn {
-        width: 100%;
-        border-radius: 20px;
-    }
-}
-
-/* Ensure modal is responsive */
-@media (max-width: 600px) {
-    .modal-content {
-        padding: 20px;
-        margin: 20px;
-    }
-
-    .modal-content h3 {
-        font-size: 1.5em;
-    }
-
-    .modal-content p {
-        font-size: 1em;
-    }
 }
