@@ -269,37 +269,53 @@
     </div>
 
     <div id="terms-modal" class="modal" style="display: none; z-index: 10001;">
-    <div class="modal-content terms-content">
-        <span class="close-btn" onclick="closeTermsModal()">&times;</span>
-        
-        <h3>Terms and Conditions</h3>
-        
-        <div class="terms-scroll-area">
-            <h4>1. Acceptance of Terms</h4>
-            <p>By accessing and using this Online Appointment System, you agree to be bound by these terms. If you do not agree, please do not proceed with the application.</p>
+        <div class="modal-content terms-content">
+            <span class="close-btn" onclick="closeTermsModal()">&times;</span>
+            
+            <h3>Terms and Conditions</h3>
+            
+            <div class="terms-scroll-area">
+                <h4>1. Acceptance of Terms</h4>
+                <p>By accessing and using this Online Appointment System, you agree to be bound by these terms. If you do not agree, please do not proceed with the application.</p>
 
-            <h4>2. Data Privacy & Consent</h4>
-            <p>In compliance with the <strong>Data Privacy Act of 2012 (RA 10173)</strong>, you consent to the collection and processing of your personal information. Your data will be used solely for the purpose of processing your Barangay documents and for record-keeping within the Barangay Office.</p>
+                <h4>2. Data Privacy & Consent</h4>
+                <p>In compliance with the <strong>Data Privacy Act of 2012 (RA 10173)</strong>, you consent to the collection and processing of your personal information. Your data will be used solely for the purpose of processing your Barangay documents and for record-keeping within the Barangay Office.</p>
 
-            <h4>3. Accuracy of Information</h4>
-            <p>You declare that all information provided in this form is true, correct, and complete. Any falsification of documents or information may result in the rejection of your request and possible legal action.</p>
+                <h4>3. Accuracy of Information</h4>
+                <p>You declare that all information provided in this form is true, correct, and complete. Any falsification of documents or information may result in the rejection of your request and possible legal action.</p>
 
-            <h4>4. Appointment Rules</h4>
-            <ul>
-                <li>Please arrive at the Barangay Hall at least <strong>10 minutes</strong> before your scheduled time.</li>
-                <li>Bring a valid Government ID for verification.</li>
-                <li>Present your Reference Number upon arrival.</li>
-            </ul>
+                <h4>4. Appointment Rules</h4>
+                <ul>
+                    <li>Please arrive at the Barangay Hall at least <strong>10 minutes</strong> before your scheduled time.</li>
+                    <li>Bring a valid Government ID for verification.</li>
+                    <li>Present your Reference Number upon arrival.</li>
+                </ul>
 
-            <h4>5. Limitation of Liability</h4>
-            <p>The Barangay is not liable for any delays caused by system downtime, power interruptions, or force majeure events.</p>
-        </div>
+                <h4>5. Limitation of Liability</h4>
+                <p>The Barangay is not liable for any delays caused by system downtime, power interruptions, or force majeure events.</p>
+            </div>
 
-        <div class="navigation-buttons centered-buttons" style="margin-top: 20px;">
-            <button type="button" class="btn btn-primary" onclick="acceptTerms()">I Read and Agree</button>
+            <div class="navigation-buttons centered-buttons" style="margin-top: 20px;">
+                <button type="button" class="btn btn-primary" onclick="acceptTerms()">I Read and Agree</button>
+            </div>
         </div>
     </div>
-</div>
+
+    <div id="custom-error-modal" class="modal" style="display: none; z-index: 10002; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background-color: rgba(0,0,0,0.5); align-items: center; justify-content: center;">
+        <div class="card warning-card" style="background: white; padding: 2rem; border-radius: 12px; max-width: 400px; width: 90%; text-align: center; box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1);">
+
+            <div class="warning-icon-container" style="background-color: #fee2e2; color: #dc2626; width: 60px; height: 60px; border-radius: 50%; display: flex; align-items: center; justify-content: center; margin: 0 auto 1.5rem auto; font-size: 1.5rem;">
+                <i class="fas fa-times"></i>
+            </div>
+
+            <h3 style="color: #991b1b; margin-bottom: 0.5rem; font-weight: 700; font-size: 1.25rem;">Invalid Input</h3>
+            <p id="error-modal-message" style="color: #4b5563; margin-bottom: 1.5rem; line-height: 1.5;"></p>
+
+            <button type="button" class="btn btn-primary" onclick="closeErrorModal()" style="width: 100%; justify-content: center; background-color: #dc2626; color: white; border: none; padding: 0.75rem; border-radius: 0.5rem; font-weight: 600; cursor: pointer;">
+                Okay, I understand
+            </button>
+        </div>
+    </div>
 
     <script src="UserApplication.js"></script>
 </body>

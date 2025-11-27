@@ -1,6 +1,10 @@
 // Manage Appointment functionality - Connected to Spring Boot Backend
 document.addEventListener('DOMContentLoaded', function() {
-    // API Base URL
+    
+    // ==========================================
+    // 1. CONFIGURATION
+    // ==========================================
+    // Port 8081 is correct based on your server logs
     const API_BASE_URL = 'http://localhost:8081/api/appointments';
 
     // Modal elements
@@ -24,7 +28,9 @@ document.addEventListener('DOMContentLoaded', function() {
     let appointmentToDelete = null;
     let allAppointments = [];
 
-    // Initialize the page
+    // ==========================================
+    // 2. INITIALIZATION
+    // ==========================================
     loadAppointments();
     setupEventListeners();
 
@@ -55,23 +61,27 @@ document.addEventListener('DOMContentLoaded', function() {
 
         // Quick action buttons
         document.getElementById('new-appointment').addEventListener('click', () => {
-            alert('New Appointment functionality would open a booking form.');
+            alert('Admin creation feature coming soon.');
         });
 
         document.getElementById('download-docs').addEventListener('click', () => {
-            alert('Download Documents functionality would show available documents for download.');
+            alert('Report generation coming soon.');
         });
 
         document.getElementById('contact-support').addEventListener('click', () => {
-            alert('Contact Support functionality would open a contact form or show support information.');
+            alert('Support contact: support@barangay.gov.ph');
         });
 
         document.getElementById('bulk-delete').addEventListener('click', bulkDeleteCompleted);
     }
 
-    // Load appointments from backend
+    // ==========================================
+    // 3. API & DATA LOADING
+    // ==========================================
     async function loadAppointments() {
         try {
+            appointmentsList.innerHTML = '<div style="text-align:center; padding: 20px;">Loading appointments...</div>';
+            
             const response = await fetch(API_BASE_URL);
             if (!response.ok) throw new Error('Failed to fetch appointments');
 
@@ -80,7 +90,7 @@ document.addEventListener('DOMContentLoaded', function() {
             updateStats(allAppointments);
         } catch (error) {
             console.error('Error loading appointments:', error);
-            alert('Error loading appointments. Please check console for details.');
+            appointmentsList.innerHTML = '<div style="text-align:center; color: red; padding: 20px;">Error connecting to server. Is the backend running?</div>';
         }
     }
 
@@ -89,7 +99,7 @@ document.addEventListener('DOMContentLoaded', function() {
         appointmentsList.innerHTML = '';
 
         if (appointments.length === 0) {
-            appointmentsList.innerHTML = '<div class="no-appointments">No appointments found</div>';
+            appointmentsList.innerHTML = '<div class="no-appointments" style="text-align: center; padding: 2rem; color: #666;">No appointments found</div>';
             return;
         }
 
@@ -106,14 +116,20 @@ document.addEventListener('DOMContentLoaded', function() {
 
         const appointmentElement = document.createElement('div');
         appointmentElement.className = 'appointment-item';
+        
         appointmentElement.setAttribute('data-status', appointment.status.toLowerCase());
-        appointmentElement.setAttribute('data-purpose', getPurposeSlug(appointment.purpose));
+        
+        const purposeSlug = appointment.purpose ? getPurposeSlug(appointment.purpose) : 'other';
+        appointmentElement.setAttribute('data-purpose', purposeSlug);
+        
         appointmentElement.setAttribute('data-id', appointment.id);
 
         appointmentElement.innerHTML = `
             <div class="appointment-header">
                 <div>
-                    <div class="appointment-title">${appointment.firstName} ${appointment.lastName}</div>
+                    <div class="appointment-title">
+                        ${appointment.first_name || ''} ${appointment.middle_name || ''} ${appointment.last_name || ''}
+                    </div>
                     <div class="appointment-ref">${appointment.referenceNumber}</div>
                 </div>
                 <div class="appointment-status ${statusClass}">${statusText}</div>
@@ -123,12 +139,12 @@ document.addEventListener('DOMContentLoaded', function() {
                 <div class="detail-section">
                     <div class="section-title">Appointment Date</div>
                     <div class="detail-item">
-                        <div class="detail-value">${formatDate(appointment.preferredDate)}</div>
+                        <div class="detail-value">${formatDate(appointment.preferred_date)}</div>
                     </div>
 
                     <div class="section-title" style="margin-top: 15px;">Time Slot</div>
                     <div class="detail-item">
-                        <div class="detail-value">${formatTimeSlot(appointment.preferredTime)}</div>
+                        <div class="detail-value">${formatTimeSlot(appointment.preferred_time)}</div>
                     </div>
                 </div>
 
@@ -136,25 +152,27 @@ document.addEventListener('DOMContentLoaded', function() {
                     <div class="section-title">Contact Information</div>
                     <div class="detail-item">
                         <div class="detail-label">Phone</div>
-                        <div class="detail-value">${appointment.phoneNo}</div>
+                        <div class="detail-value">${appointment.phone_no || 'N/A'}</div>
                     </div>
 
                     <div class="section-title" style="margin-top: 15px;">Address</div>
                     <div class="detail-item">
-                        <div class="detail-value">${appointment.address}</div>
+                        <div class="detail-value">${appointment.address || 'N/A'}</div>
                     </div>
                 </div>
             </div>
 
             <div class="purpose-section">
                 <div class="purpose-title">Purpose</div>
-                <div class="purpose-details">${appointment.purpose}</div>
+                <div class="purpose-details">${appointment.purpose || 'N/A'}</div>
 
                 <div class="purpose-title" style="margin-top: 15px;">Personal Details</div>
-                <div class="purpose-details">${appointment.sex}, ${appointment.civilStatus}</div>
+                <div class="purpose-details">
+                    ${appointment.sex || '-'}, ${appointment.civil_status || '-'}
+                </div>
 
                 <div class="purpose-title" style="margin-top: 15px;">Email</div>
-                <div class="purpose-details">${appointment.emailAddress}</div>
+                <div class="purpose-details">${appointment.email_address || 'N/A'}</div>
             </div>
 
             <div class="appointment-actions">
@@ -168,6 +186,10 @@ document.addEventListener('DOMContentLoaded', function() {
         return appointmentElement;
     }
 
+    // ==========================================
+    // 4. ACTION LOGIC
+    // ==========================================
+    
     // Add event listeners to action buttons
     function addActionEventListeners(appointmentElement, appointmentId) {
         // Approve/Reject/Complete buttons
@@ -188,7 +210,8 @@ document.addEventListener('DOMContentLoaded', function() {
                     newStatus = 'COMPLETED';
                 }
 
-                document.getElementById('newStatus').value = newStatus;
+                // Set the select box to the correct value
+                document.getElementById('newStatus').value = newStatus.toLowerCase();
                 statusModal.style.display = 'flex';
             });
         });
@@ -208,9 +231,7 @@ document.addEventListener('DOMContentLoaded', function() {
         const rescheduleBtn = appointmentElement.querySelector('.reschedule-btn');
         if (rescheduleBtn) {
             rescheduleBtn.addEventListener('click', function() {
-                const refNumber = appointmentElement.querySelector('.appointment-ref').textContent;
-                alert(`Reschedule functionality for: ${refNumber}\nThis would open a rescheduling form.`);
-                // You can implement reschedule modal similar to status update
+                alert(`To reschedule, please reject this request and ask the resident to submit a new one with the correct date.`);
             });
         }
     }
@@ -222,13 +243,11 @@ document.addEventListener('DOMContentLoaded', function() {
                 return `
                     <button class="action-btn approve-btn">Approve</button>
                     <button class="action-btn reject-btn">Reject</button>
-                    <button class="action-btn reschedule-btn">Reschedule</button>
                     <button class="action-btn delete-btn">Delete</button>
                 `;
             case 'APPROVED':
                 return `
                     <button class="action-btn complete-btn">Mark Complete</button>
-                    <button class="action-btn reschedule-btn">Reschedule</button>
                     <button class="action-btn delete-btn">Delete</button>
                 `;
             case 'COMPLETED':
@@ -245,7 +264,11 @@ document.addEventListener('DOMContentLoaded', function() {
         if (!currentAppointmentItem) return;
 
         const appointmentId = currentAppointmentItem.getAttribute('data-id');
-        const newStatus = document.getElementById('newStatus').value;
+        // Convert input value to Uppercase for Backend Enum
+        const newStatus = document.getElementById('newStatus').value.toUpperCase();
+        
+        // 👇 GET NOTE FROM TEXTAREA
+        const notes = document.getElementById('statusNotes').value;
 
         try {
             const response = await fetch(`${API_BASE_URL}/${appointmentId}/status`, {
@@ -253,26 +276,22 @@ document.addEventListener('DOMContentLoaded', function() {
                 headers: {
                     'Content-Type': 'application/json',
                 },
-                body: JSON.stringify({ status: newStatus })
+                // 👇 SEND NOTE TO SERVER
+                body: JSON.stringify({ 
+                    status: newStatus,
+                    notesUser: notes 
+                })
             });
 
             if (!response.ok) throw new Error('Failed to update status');
 
-            // Update UI
-            const statusElement = currentAppointmentItem.querySelector('.appointment-status');
-            statusElement.textContent = getStatusText(newStatus);
-            statusElement.className = `appointment-status ${getStatusClass(newStatus)}`;
-            currentAppointmentItem.setAttribute('data-status', newStatus.toLowerCase());
-
-            // Update actions buttons
-            const actionsContainer = currentAppointmentItem.querySelector('.appointment-actions');
-            actionsContainer.innerHTML = getActionButtons(newStatus, appointmentId);
-            addActionEventListeners(currentAppointmentItem, appointmentId);
-
-            alert(`Appointment status updated to ${newStatus}`);
+            // Success: Close modal and refresh list
+            alert(`Appointment updated with notes.`);
             statusModal.style.display = 'none';
-
-            // Reload stats
+            
+            // Clear textarea
+            document.getElementById('statusNotes').value = "";
+            
             loadAppointments();
 
         } catch (error) {
@@ -290,27 +309,24 @@ document.addEventListener('DOMContentLoaded', function() {
 
         try {
             if (softDelete) {
-                // Soft delete - update status to cancelled
+                // Soft delete = Set to REJECTED/CANCELLED
                 await fetch(`${API_BASE_URL}/${appointmentId}/status`, {
                     method: 'PUT',
                     headers: { 'Content-Type': 'application/json' },
                     body: JSON.stringify({ status: 'REJECTED' })
                 });
-                alert(`Appointment has been archived.`);
+                alert(`Appointment has been archived (Rejected).`);
             } else {
-                // Hard delete
+                // Hard delete = Actually delete
                 const response = await fetch(`${API_BASE_URL}/${appointmentId}`, {
                     method: 'DELETE'
                 });
-
                 if (!response.ok) throw new Error('Failed to delete appointment');
-
-                appointmentToDelete.remove();
                 alert(`Appointment has been permanently deleted.`);
             }
 
             deleteModal.style.display = 'none';
-            loadAppointments(); // Reload to update stats
+            loadAppointments(); 
 
         } catch (error) {
             console.error('Error deleting appointment:', error);
@@ -348,6 +364,10 @@ document.addEventListener('DOMContentLoaded', function() {
         }
     }
 
+    // ==========================================
+    // 5. FILTERING & STATS
+    // ==========================================
+    
     // Filter appointments based on search and filters
     function filterAppointments() {
         const statusValue = statusFilter.value;
@@ -359,10 +379,11 @@ document.addEventListener('DOMContentLoaded', function() {
         appointmentElements.forEach(item => {
             const status = item.getAttribute('data-status');
             const purpose = item.getAttribute('data-purpose');
+            // Search inside the visible text of the card
             const textContent = item.textContent.toLowerCase();
 
             const statusMatch = statusValue === 'all' || status === statusValue;
-            const purposeMatch = purposeValue === 'all' || purpose === purposeValue;
+            const purposeMatch = purposeValue === 'all' || purpose.includes(purposeValue);
             const searchMatch = textContent.includes(searchTerm);
 
             item.style.display = (statusMatch && purposeMatch && searchMatch) ? 'block' : 'none';
@@ -382,7 +403,7 @@ document.addEventListener('DOMContentLoaded', function() {
         if (statValues[2]) statValues[2].textContent = completed;
         if (statValues[3]) statValues[3].textContent = total;
 
-        // Update today's counts (you can enhance this with actual date filtering)
+        // Calculate "Today" counts
         const today = new Date().toISOString().split('T')[0];
         const todayPending = appointments.filter(apt =>
             apt.status.toUpperCase() === 'PENDING' &&
@@ -392,7 +413,9 @@ document.addEventListener('DOMContentLoaded', function() {
         if (statSubtitles[0]) statSubtitles[0].textContent = `${todayPending} today`;
     }
 
-    // Helper functions
+    // ==========================================
+    // 6. HELPER FUNCTIONS
+    // ==========================================
     function getStatusClass(status) {
         const statusMap = {
             'PENDING': 'status-pending',
@@ -409,28 +432,35 @@ document.addEventListener('DOMContentLoaded', function() {
             'PENDING': 'Pending Review',
             'APPROVED': 'Approved',
             'COMPLETED': 'Completed',
-            'REJECTED': 'Cancelled',
+            'REJECTED': 'Cancelled/Rejected',
             'RESCHEDULED': 'Rescheduled'
         };
-        return textMap[status.toUpperCase()] || 'Pending Review';
+        return textMap[status.toUpperCase()] || status;
     }
 
     function getPurposeSlug(purpose) {
-        return purpose.toLowerCase().replace(/\s+/g, '-');
+        return purpose ? purpose.toLowerCase().replace(/\s+/g, '-') : '';
     }
 
     function formatDate(dateString) {
+        if (!dateString) return 'N/A';
         const options = { year: 'numeric', month: 'long', day: 'numeric' };
         return new Date(dateString).toLocaleDateString('en-US', options);
     }
 
     function formatTimeSlot(timeSlot) {
+        if (!timeSlot) return 'N/A';
         // Convert "14:00-15:00" to "2:00 PM - 3:00 PM"
-        const [start, end] = timeSlot.split('-');
-        return `${formatTime(start)} - ${formatTime(end)}`;
+        try {
+            const [start, end] = timeSlot.split('-');
+            return `${formatTime(start)} - ${formatTime(end)}`;
+        } catch (e) {
+            return timeSlot;
+        }
     }
 
     function formatTime(timeStr) {
+        if (!timeStr) return '';
         const [hours, minutes] = timeStr.split(':');
         const hour = parseInt(hours);
         const ampm = hour >= 12 ? 'PM' : 'AM';

@@ -49,13 +49,26 @@ body {
 }
 
 .nav-container {
-    max-width: 1200px;
+    max-width: 1300px;
     margin: 0 auto;
-    padding: 0 20px;
+    padding: 0 70px 0 48px;
     display: flex;
     justify-content: space-between;
     align-items: center;
-    pointer-events: auto; /* Re-enable clicking for the buttons */
+    pointer-events: auto; 
+}
+
+/* --- Logo Styling --- */
+.logo {
+    display: flex;
+    align-items: center; /* Vertically center the image and text */
+    gap: 0px; /* Space between logo and text */
+}
+
+.nav-logo-img {
+    height: 50px; /* Adjust height to fit your navbar */
+    width: auto;  /* Maintain aspect ratio */
+    object-fit: contain;
 }
 
 .logo span {

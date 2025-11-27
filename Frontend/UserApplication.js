@@ -20,17 +20,18 @@ document.addEventListener('DOMContentLoaded', () => {
     const modalRefDisplay = document.getElementById('modal-ref-display');
     let pendingDestination = null;
 
-    // Terms Modal Elements (NEW)
+    // Terms Modal Elements
     const termsModal = document.getElementById('terms-modal');
     const termsLink = document.querySelector('.terms-link');
 
 
     // ==========================================
-    // 2. VALIDATION LOGIC
+    // 2. VALIDATION LOGIC (On Step Change)
     // ==========================================
     function validateField(field) {
         field.classList.remove('error');
         
+        // Handle Checkbox Wrapper Styling
         if (field.type === 'checkbox') {
             const wrapper = field.closest('.checkbox-wrapper');
             if(wrapper) wrapper.classList.remove('error-border');
@@ -54,6 +55,7 @@ document.addEventListener('DOMContentLoaded', () => {
         return true;
     }
 
+    // Expose to window so HTML onclick can access if needed
     window.validateStep = function(stepNumber) {
         const stepElement = document.getElementById(`step-${stepNumber}`);
         const requiredFields = stepElement.querySelectorAll('[required]');
@@ -63,6 +65,7 @@ document.addEventListener('DOMContentLoaded', () => {
             if (!validateField(field)) stepIsValid = false;
         });
 
+        // Special validation for "Other" purpose
         if (stepNumber === 3 && purposeSelect.value === 'Other') {
             if (!validateField(specifyInput)) stepIsValid = false;
         }
@@ -70,9 +73,182 @@ document.addEventListener('DOMContentLoaded', () => {
         return stepIsValid;
     }
 
+    // Helper: Red Border Flash for Real-time validation
+    function flashError(element) {
+        element.style.borderColor = '#dc3545';
+        element.style.transition = 'border-color 0.2s';
+        setTimeout(() => element.style.borderColor = '', 500);
+    }
+
 
     // ==========================================
-    // 3. NAVIGATION LOGIC (Stepper)
+    // 3. REAL-TIME INPUT VALIDATION & MASKS
+    // ==========================================
+
+    // --- A. First & Middle Name: Allow Letters, Spaces, Hyphens ---
+    const namesWithHyphens = ['first_name', 'middle_name'];
+    namesWithHyphens.forEach(fieldId => {
+        const inputElement = document.getElementById(fieldId);
+        if (inputElement) {
+            inputElement.addEventListener('input', (e) => {
+                const originalValue = e.target.value;
+                // Allow letters, spaces, and hyphens only
+                let sanitizedValue = originalValue.replace(/[^a-zA-Z\s-]/g, '');
+                sanitizedValue = sanitizedValue.toUpperCase();
+
+                if (originalValue !== sanitizedValue) {
+                    e.target.value = sanitizedValue;
+                    flashError(e.target);
+                } else {
+                    e.target.value = originalValue.toUpperCase();
+                }
+            });
+        }
+    });
+
+    // --- B. Last Name & Nationality: Allow Letters, Spaces ONLY (No Hyphens) ---
+    const strictTextFields = ['last_name', 'nationality'];
+    strictTextFields.forEach(fieldId => {
+        const inputElement = document.getElementById(fieldId);
+        if (inputElement) {
+            inputElement.addEventListener('input', (e) => {
+                const originalValue = e.target.value;
+                let sanitizedValue = originalValue.replace(/[^a-zA-Z\s]/g, '');
+                sanitizedValue = sanitizedValue.toUpperCase();
+
+                if (originalValue !== sanitizedValue) {
+                    e.target.value = sanitizedValue;
+                    flashError(e.target);
+                } else {
+                    e.target.value = originalValue.toUpperCase();
+                }
+            });
+        }
+    });
+
+    // --- C. Birth Date Validation ---
+    const birthDateInput = document.getElementById('birth_date');
+    if (birthDateInput) {
+        const currentYear = new Date().getFullYear();
+        const today = new Date().toISOString().split('T')[0];
+
+        birthDateInput.setAttribute('max', today);
+        birthDateInput.setAttribute('min', '1900-01-01');
+
+        birthDateInput.addEventListener('change', function() {
+            if (!this.value) return;
+
+            const selectedDate = new Date(this.value);
+            const inputYear = selectedDate.getFullYear();
+
+            if (inputYear < 1900 || inputYear > currentYear) {
+                showCustomError(`Please enter a valid birth year between 1900 and ${currentYear}.`);
+                this.value = '';
+                flashError(this);
+            } else {
+                this.style.borderColor = '#28a745'; // Green border for valid
+            }
+        });
+    }
+
+    // --- D. Contact Details Validation ---
+    const phoneInput = document.getElementById('phone_no');
+    if (phoneInput) {
+        phoneInput.addEventListener('input', (e) => {
+            const originalValue = e.target.value;
+            let sanitizedValue = originalValue.replace(/[^0-9]/g, ''); // Numbers only
+
+            if (sanitizedValue.length > 11) {
+                sanitizedValue = sanitizedValue.slice(0, 11);
+            }
+
+            if (originalValue !== sanitizedValue) {
+                e.target.value = sanitizedValue;
+                flashError(e.target);
+            }
+        });
+    }
+
+    const emailInput = document.getElementById('email_address');
+    if (emailInput) {
+        emailInput.addEventListener('blur', function() {
+            const emailPattern = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+            if (this.value && !emailPattern.test(this.value)) {
+                showCustomError("Please enter a valid email address (e.g., juan@example.com).");
+                flashError(this);
+            }
+        });
+    }
+
+    const addressInput = document.getElementById('address');
+    if (addressInput) {
+        addressInput.addEventListener('input', (e) => {
+             const originalValue = e.target.value;
+             let sanitizedValue = originalValue.replace(/[^a-zA-Z0-9\s.,#\/-]/g, '');
+             sanitizedValue = sanitizedValue.toUpperCase();
+
+             if (originalValue !== sanitizedValue) {
+                 e.target.value = sanitizedValue;
+                 flashError(e.target);
+             } else {
+                  e.target.value = originalValue.toUpperCase();
+             }
+        });
+    }
+
+    // --- E. Booking & Purpose Validation ---
+
+    // 1. Preferred Pickup Date: Must be Future, Reasonable Year
+    const pickupDateInput = document.getElementById('preferred_date');
+    if (pickupDateInput) {
+        const today = new Date().toISOString().split('T')[0];
+        const currentYear = new Date().getFullYear();
+        const maxYear = currentYear + 1; // Limit booking to current year + 1
+
+        // Set HTML constraints
+        pickupDateInput.setAttribute('min', today);
+        pickupDateInput.setAttribute('max', `${maxYear}-12-31`);
+
+        pickupDateInput.addEventListener('change', function() {
+            if (!this.value) return;
+
+            const selectedDate = new Date(this.value);
+            const inputYear = selectedDate.getFullYear();
+
+            // Create a date object for "today at midnight" to compare correctly
+            const now = new Date();
+            now.setHours(0,0,0,0);
+
+            if (selectedDate < now) {
+                showCustomError("Pickup date cannot be in the past.");
+                this.value = '';
+                flashError(this);
+            } else if (inputYear > maxYear) {
+                showCustomError(`Please enter a realistic year (up to ${maxYear}).`);
+                this.value = '';
+                flashError(this);
+            } else {
+                this.style.borderColor = '#28a745';
+            }
+        });
+    }
+
+    // 2. Specify Purpose: Auto-Caps
+    const specifyPurposeInput = document.getElementById('specify_purpose');
+    if (specifyPurposeInput) {
+        specifyPurposeInput.addEventListener('input', (e) => {
+            const originalValue = e.target.value;
+            const upperValue = originalValue.toUpperCase();
+
+            if (originalValue !== upperValue) {
+                e.target.value = upperValue;
+            }
+        });
+    }
+
+
+    // ==========================================
+    // 4. NAVIGATION LOGIC (Stepper)
     // ==========================================
     window.nextStep = function(currentStep) {
         if (!validateStep(currentStep)) return;
@@ -121,38 +297,73 @@ document.addEventListener('DOMContentLoaded', () => {
 
 
     // ==========================================
-    // 4. SUBMISSION LOGIC
+    // 5. SUBMISSION LOGIC (CONNECTED TO BACKEND)
     // ==========================================
     window.submitApplication = async function() {
+        // Double check validation before submitting
         if (!validateStep(3)) return;
 
+        // 1. Gather all form data
         const formData = new FormData(form);
         const data = Object.fromEntries(formData.entries());
 
+        // Handle the "Other" purpose logic:
+        // If "Other" is selected, we replace the "purpose" value with the specific text typed by user.
         if (data.purpose === 'Other') {
             data.purpose = data.specify_purpose;
         }
+        // Remove specify_purpose key to keep JSON clean (optional)
+        delete data.specify_purpose;
 
-        // --- SIMULATE API CALL & SUCCESS ---
-        const datePart = new Date().toISOString().slice(0,10).replace(/-/g,"");
-        const randomPart = Math.floor(1000 + Math.random() * 9000);
-        const mockRefNumber = `BCA${datePart}${randomPart}`;
+        // UI: Show loading state & Disable button to prevent double-click
+        const submitBtn = document.getElementById('submit-btn');
+        const originalBtnText = submitBtn.innerText;
+        submitBtn.innerText = "Processing...";
+        submitBtn.disabled = true;
 
-        document.getElementById('generated-ref-number').innerText = mockRefNumber;
-        document.querySelector('.stepper-wrapper').style.display = 'none';
+        try {
+            // 2. SEND DATA TO BACKEND
+            // Using the correct URL defined in your Spring Boot Controller (Port 8081)
+            const response = await fetch('http://localhost:8081/api/appointments', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json'
+                },
+                body: JSON.stringify(data) // Convert JS object to JSON text
+            });
 
-        document.getElementById('step-3').classList.add('hidden');
-        document.getElementById('step-3').classList.remove('current-step');
+            if (!response.ok) {
+                throw new Error(`Server Error: ${response.status}`);
+            }
 
-        document.getElementById('success-step').classList.remove('hidden');
-        document.getElementById('success-step').classList.add('current-step');
-        
-        console.log("Application Submitted. Ref:", mockRefNumber);
+            const result = await response.json(); // Read the JSON answer from Kotlin
+
+            // 3. SHOW SUCCESS SCREEN with the Real ID from Server
+            document.getElementById('generated-ref-number').innerText = result.referenceNumber;
+            
+            // Hide form steps, show success step
+            document.querySelector('.stepper-wrapper').style.display = 'none';
+            document.getElementById('step-3').classList.add('hidden');
+            document.getElementById('step-3').classList.remove('current-step');
+
+            document.getElementById('success-step').classList.remove('hidden');
+            document.getElementById('success-step').classList.add('current-step');
+            
+            console.log("Server Success:", result);
+
+        } catch (error) {
+            console.error("Submission Failed:", error);
+            showCustomError("Connection Error: Could not reach the server. Please ensure the backend is running on port 8081.");
+            
+            // Reset button if failed so user can try again
+            submitBtn.innerText = originalBtnText;
+            submitBtn.disabled = false;
+        }
     }
 
 
     // ==========================================
-    // 5. CONDITIONAL FIELD & CHECKBOX LOGIC
+    // 6. CONDITIONAL FIELD & CHECKBOX LOGIC
     // ==========================================
     function updateSpecifyPurposeVisibility() {
         if (purposeSelect.value === 'Other') {
@@ -174,12 +385,13 @@ document.addEventListener('DOMContentLoaded', () => {
         }
     }
 
+    // Attach listeners
     if (purposeSelect) purposeSelect.addEventListener('change', updateSpecifyPurposeVisibility);
     if (termsCheckbox) termsCheckbox.addEventListener('change', toggleSubmitButton);
 
 
     // ==========================================
-    // 6. MODALS & WARNING LOGIC
+    // 7. MODALS & WARNING LOGIC
     // ==========================================
     
     // --- A. Terms and Conditions Modal ---
@@ -198,23 +410,21 @@ document.addEventListener('DOMContentLoaded', () => {
         termsModal.style.display = 'none';
         if (termsCheckbox) {
             termsCheckbox.checked = true;
-            // Manually fire logic to enable submit button
             toggleSubmitButton();
-            // Also clear error style if it was there
+            // Clear error style if present
             const wrapper = termsCheckbox.closest('.checkbox-wrapper');
             if(wrapper) wrapper.classList.remove('error-border');
         }
     }
 
     // --- B. Exit Warning Logic ---
-    
-    // NEW: A flag to tell the browser "This specific exit is okay"
     let isIntentionalExit = false; 
 
     window.attemptLeave = function(destination) {
         const refText = document.getElementById('generated-ref-number').innerText;
         const isSuccessVisible = !document.getElementById('success-step').classList.contains('hidden');
 
+        // Only warn if they have a Reference Number (Success) AND try to leave
         if (refText && refText !== 'LOADING...' && isSuccessVisible) {
             pendingDestination = destination;
             if(modalRefDisplay) modalRefDisplay.innerText = refText;
@@ -225,8 +435,7 @@ document.addEventListener('DOMContentLoaded', () => {
     }
 
     function executeNavigation(dest) {
-        // 1. Set the flag to TRUE before navigating
-        isIntentionalExit = true;
+        isIntentionalExit = true; // Allow exit without browser popup
 
         if (dest === 'reload') {
             location.reload();
@@ -255,14 +464,11 @@ document.addEventListener('DOMContentLoaded', () => {
         }
     }
 
-    // BROWSER RELOAD/CLOSE PROTECTION
+    // Browser Close/Reload Protection
     window.addEventListener('beforeunload', function (e) {
         const refText = document.getElementById('generated-ref-number').innerText;
         const isSuccessVisible = !document.getElementById('success-step').classList.contains('hidden');
 
-        // NEW CHECK: "&& !isIntentionalExit"
-        // Only show the browser popup if the user hit 'X' or 'F5'
-        // Do NOT show it if they clicked our "Yes" button
         if (refText && refText !== 'LOADING...' && isSuccessVisible && !isIntentionalExit) {
             e.preventDefault();
             e.returnValue = '';
@@ -270,9 +476,37 @@ document.addEventListener('DOMContentLoaded', () => {
     });
 
     // ==========================================
-    // 7. INITIAL SETUP
+    // 8. INITIAL SETUP
     // ==========================================
     updateStepperUI(1);
     updateSpecifyPurposeVisibility();
     toggleSubmitButton();
-});
+
+}); // END OF DOMContentLoaded
+
+
+// ==========================================
+// 9. GLOBAL ERROR MODAL FUNCTIONS
+// ==========================================
+// These function must be outside DOMContentLoaded to be accessible by inline HTML onclick events
+
+function showCustomError(message) {
+    const modal = document.getElementById('custom-error-modal');
+    const msgElement = document.getElementById('error-modal-message');
+
+    if (modal && msgElement) {
+        msgElement.innerText = message;
+        modal.style.display = 'flex';
+    } else {
+        // Fallback if modal HTML isn't present
+        console.warn("Custom error modal not found in HTML");
+        alert(message);
+    }
+}
+
+function closeErrorModal() {
+    const modal = document.getElementById('custom-error-modal');
+    if (modal) {
+        modal.style.display = 'none';
+    }
+}

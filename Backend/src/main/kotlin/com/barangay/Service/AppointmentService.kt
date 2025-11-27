@@ -4,12 +4,14 @@ import com.barangay.model.Appointment
 import com.barangay.model.AppointmentStatus
 import org.springframework.stereotype.Service
 import java.util.concurrent.atomic.AtomicLong
+import java.time.Year
 
 @Service
 class AppointmentService {
     private val appointments = mutableListOf<Appointment>()
     private val idCounter = AtomicLong(1)
 
+    // Sort by newest first so the latest application appears at top
     fun getAllAppointments(): List<Appointment> = appointments.sortedByDescending { it.createdAt }
 
     fun getAppointmentById(id: Long): Appointment? = appointments.find { it.id == id }
@@ -26,10 +28,14 @@ class AppointmentService {
         return newAppointment
     }
 
-    fun updateAppointmentStatus(id: Long, status: AppointmentStatus): Appointment? {
+    // 👇 FIXED: Removed the stray "f" and ensured notes are saved
+    fun updateAppointmentStatus(id: Long, status: AppointmentStatus, notes: String?): Appointment? {
         val appointment = getAppointmentById(id)
         return appointment?.let {
-            val updated = it.copy(status = status)
+            val updated = it.copy(
+                status = status,
+                notesUser = notes // This saves the note to the database (memory)
+            )
             appointments.replaceAll { current -> if (current.id == id) updated else current }
             updated
         }
@@ -57,8 +63,8 @@ class AppointmentService {
     }
 
     private fun generateReferenceNumber(): String {
-        val timestamp = System.currentTimeMillis().toString().takeLast(6)
+        val year = Year.now().value
         val random = (1000..9999).random()
-        return "BRGY$timestamp$random"
+        return "BRGY$year$random"
     }
 }

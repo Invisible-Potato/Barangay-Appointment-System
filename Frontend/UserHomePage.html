@@ -6,6 +6,7 @@
     <title>Barangay Certificate Services</title>
     <link rel="stylesheet" href="UserHomePage.css">
     <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
 </head>
 <body>
 
@@ -40,8 +41,7 @@
                 <button type="submit" class="btn btn-secondary">Track Status</button>
             </form>
             
-            <div id="status-display" class="status-message"></div>
-        </section>
+            </section>
         
         <div id="data-privacy-modal" class="modal" style="display: none;">
             <div class="modal-content">
@@ -63,6 +63,23 @@
                 <button id="accept-dpa-btn" class="btn btn-primary">I Understand and Accept</button>
             </div>
         </div>
+
+        <div id="tracking-result-modal" class="modal" style="display: none;">
+            <div class="modal-content" id="tracking-modal-content">
+                <span class="close-btn" id="close-tracking-btn">&times;</span>
+                
+                <div class="tracking-icon-container" id="tracking-icon-container">
+                    <i class="fas fa-search" id="tracking-status-icon"></i>
+                </div>
+
+                <h3 id="tracking-title">Application Status</h3>
+                <div id="tracking-body">
+                    </div>
+
+                <button id="close-tracking-modal-btn" class="btn btn-primary">Close</button>
+            </div>
+        </div>
+
     </main>
 
     <script src="UserHomePage.js"></script>

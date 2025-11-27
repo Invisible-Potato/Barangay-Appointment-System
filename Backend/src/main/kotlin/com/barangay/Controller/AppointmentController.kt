@@ -8,7 +8,6 @@ import org.springframework.web.bind.annotation.*
 
 @RestController
 @RequestMapping("/api/appointments")
-@CrossOrigin(origins = ["*"])
 class AppointmentController(private val appointmentService: AppointmentService) {
 
     @PostMapping
@@ -44,8 +43,20 @@ class AppointmentController(private val appointmentService: AppointmentService) 
         @PathVariable id: Long,
         @RequestBody request: Map<String, String>
     ): ResponseEntity<Appointment> {
+        
+        // 👇 DEBUG LOGS: Watch your terminal when you click "Update Status"
+        println("\n========== UPDATE REQUEST RECEIVED ==========")
+        println("Updating ID: $id")
+        println("Incoming Data: $request") // This prints the whole map
+        println("Status Request: ${request["status"]}")
+        println("Notes Request: ${request["notesUser"]}")
+        println("=============================================\n")
+
         val status = AppointmentStatus.valueOf(request["status"]!!.uppercase())
-        val updated = appointmentService.updateAppointmentStatus(id, status)
+        val notes = request["notesUser"] 
+
+        val updated = appointmentService.updateAppointmentStatus(id, status, notes)
+        
         return if (updated != null) ResponseEntity.ok(updated)
         else ResponseEntity.notFound().build()
     }
