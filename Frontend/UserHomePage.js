@@ -156,7 +156,7 @@ document.addEventListener('DOMContentLoaded', () => {
                 if (rawStatus === 'APPROVED' || rawStatus === 'READY_FOR_PICKUP') {
                     iconClass = 'fas fa-check-circle';
                     colorClass = 'status-green';
-                    statusMessage = 'Your request has been approved! Please proceed to the Barangay Hall.';
+                    statusMessage = 'Your request has been approved! <br> Please proceed to the Barangay Hall.';
                 } else if (rawStatus === 'PENDING') {
                     iconClass = 'fas fa-clock';
                     colorClass = 'status-yellow';

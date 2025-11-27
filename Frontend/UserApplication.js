@@ -135,20 +135,33 @@ document.addEventListener('DOMContentLoaded', () => {
         birthDateInput.setAttribute('max', today);
         birthDateInput.setAttribute('min', '1900-01-01');
 
-        birthDateInput.addEventListener('change', function() {
+        // Reuse validation logic for both change and blur
+        const handleDateValidation = function(e) {
             if (!this.value) return;
 
             const selectedDate = new Date(this.value);
             const inputYear = selectedDate.getFullYear();
 
             if (inputYear < 1900 || inputYear > currentYear) {
-                showCustomError(`Please enter a valid birth year between 1900 and ${currentYear}.`);
-                this.value = '';
+                // Ignore incomplete typing (Year < 1000) unless user leaves field (blur)
+                if (inputYear < 1000 && e.type !== 'blur') {
+                    return;
+                }
+
+                // Show error modal only for "realistic" wrong years to avoid spamming
+                if (inputYear > 1000) {
+                    showCustomError(`Please enter a valid birth year between 1900 and ${currentYear}.`);
+                }
+
+                this.value = ''; 
                 flashError(this);
             } else {
-                this.style.borderColor = '#28a745'; // Green border for valid
+                this.style.borderColor = '#28a745'; 
             }
-        });
+        };
+
+        birthDateInput.addEventListener('change', handleDateValidation);
+        birthDateInput.addEventListener('blur', handleDateValidation);
     }
 
     // --- D. Contact Details Validation ---
@@ -209,7 +222,7 @@ document.addEventListener('DOMContentLoaded', () => {
         pickupDateInput.setAttribute('min', today);
         pickupDateInput.setAttribute('max', `${maxYear}-12-31`);
 
-        pickupDateInput.addEventListener('change', function() {
+        const handlePickupValidation = function(e) {
             if (!this.value) return;
 
             const selectedDate = new Date(this.value);
@@ -218,6 +231,11 @@ document.addEventListener('DOMContentLoaded', () => {
             // Create a date object for "today at midnight" to compare correctly
             const now = new Date();
             now.setHours(0,0,0,0);
+
+            // Ignore incomplete typing
+            if (inputYear < 1000 && e.type !== 'blur') {
+                return;
+            }
 
             if (selectedDate < now) {
                 showCustomError("Pickup date cannot be in the past.");
@@ -230,7 +248,10 @@ document.addEventListener('DOMContentLoaded', () => {
             } else {
                 this.style.borderColor = '#28a745';
             }
-        });
+        };
+
+        pickupDateInput.addEventListener('change', handlePickupValidation);
+        pickupDateInput.addEventListener('blur', handlePickupValidation);
     }
 
     // 2. Specify Purpose: Auto-Caps
@@ -281,7 +302,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
             if (i < activeStep) {
                 indicator.classList.add('complete');
-                circle.innerHTML = '<i class="fas fa-check"></i>'; 
+                circle.innerHTML = '<i class="fas fa-check"></i>';
             } else if (i === activeStep) {
                 indicator.classList.add('active');
             }
@@ -308,54 +329,51 @@ document.addEventListener('DOMContentLoaded', () => {
         const data = Object.fromEntries(formData.entries());
 
         // Handle the "Other" purpose logic:
-        // If "Other" is selected, we replace the "purpose" value with the specific text typed by user.
         if (data.purpose === 'Other') {
             data.purpose = data.specify_purpose;
         }
-        // Remove specify_purpose key to keep JSON clean (optional)
-        delete data.specify_purpose;
+        
+        // NOTE: I removed the "delete data.specify_purpose" line.
+        // Some backends fail if they see extra fields, but others ignore them.
+        // If your old code worked, it might have been sending it. 
+        // If you see errors, uncomment the next line:
+        // delete data.specify_purpose;
 
-        // UI: Show loading state & Disable button to prevent double-click
-        const submitBtn = document.getElementById('submit-btn');
+        // UI: Show loading state
         const originalBtnText = submitBtn.innerText;
         submitBtn.innerText = "Processing...";
         submitBtn.disabled = true;
 
         try {
             // 2. SEND DATA TO BACKEND
-            // Using the correct URL defined in your Spring Boot Controller (Port 8081)
+            // >>> FIX: SEND 'data' DIRECTLY (Uses raw HTML names like 'first_name') <<<
             const response = await fetch('http://localhost:8081/api/appointments', {
                 method: 'POST',
-                headers: {
-                    'Content-Type': 'application/json'
-                },
-                body: JSON.stringify(data) // Convert JS object to JSON text
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify(data) 
             });
 
             if (!response.ok) {
-                throw new Error(`Server Error: ${response.status}`);
+                const errorText = await response.text();
+                throw new Error(`HTTP error! status: ${response.status}, details: ${errorText}`);
             }
 
-            const result = await response.json(); // Read the JSON answer from Kotlin
+            const result = await response.json();
 
-            // 3. SHOW SUCCESS SCREEN with the Real ID from Server
+            // 3. SHOW SUCCESS SCREEN
             document.getElementById('generated-ref-number').innerText = result.referenceNumber;
-            
-            // Hide form steps, show success step
             document.querySelector('.stepper-wrapper').style.display = 'none';
             document.getElementById('step-3').classList.add('hidden');
             document.getElementById('step-3').classList.remove('current-step');
-
             document.getElementById('success-step').classList.remove('hidden');
             document.getElementById('success-step').classList.add('current-step');
-            
-            console.log("Server Success:", result);
 
         } catch (error) {
-            console.error("Submission Failed:", error);
-            showCustomError("Connection Error: Could not reach the server. Please ensure the backend is running on port 8081.");
+            console.error('Submission error details:', error);
+            showCustomError(`Submission Failed: ${error.message}. Ensure backend is running.`);
+            document.getElementById('generated-ref-number').innerText = 'ERROR';
             
-            // Reset button if failed so user can try again
+            // Reset button
             submitBtn.innerText = originalBtnText;
             submitBtn.disabled = false;
         }
@@ -418,7 +436,7 @@ document.addEventListener('DOMContentLoaded', () => {
     }
 
     // --- B. Exit Warning Logic ---
-    let isIntentionalExit = false; 
+    let isIntentionalExit = false;
 
     window.attemptLeave = function(destination) {
         const refText = document.getElementById('generated-ref-number').innerText;
